@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melek Çiçekçilik Otomasyonu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-brand { font-weight: bold; color: #d63384 !important; }
+        .sidebar { background-color: #fff; min-height: 90vh; border-right: 1px solid #dee2e6; }
+        .nav-link { color: #495057; font-weight: 500; padding: 12px 20px; text-align: left; }
+        .nav-link.active { background-color: #f8d7da; color: #842029; border-radius: 5px; }
+        .card { border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="fa-solid fa-fleur-de-lis me-2"></i>MELEK ÇIÇEKÇİLİK</a>
+            <span class="badge bg-danger p-2"><i class="fa-solid fa-store me-1"></i> Esnaf Yönetim Sistemi v2.0</span>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar py-3">
+                <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
+                    <button class="nav-link active mb-2" data-bs-toggle="pill" data-bs-target="#nav-musteri" type="button"><i class="fa-solid fa-users me-2"></i>Müşteriler</button>
+                    <button class="nav-link mb-2" data-bs-toggle="pill" data-bs-target="#nav-urun" type="button"><i class="fa-solid fa-leaf me-2"></i>Çiçek Stoku</button>
+                    <button class="nav-link mb-2" data-bs-toggle="pill" data-bs-target="#nav-siparis" type="button"><i class="fa-solid fa-basket-shopping me-2"></i>Siparişler</button>
+                    <button class="nav-link mb-2" data-bs-toggle="pill" data-bs-target="#nav-odeme" type="button"><i class="fa-solid fa-credit-card me-2"></i>Ödemeler</button>
+                </div>
+            </div>
+
+            <div class="col-md-10 p-4">
+                <div class="tab-content">
+                    
+                    <div class="tab-pane fade show active" id="nav-musteri" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3><i class="fa-solid fa-users text-danger me-2"></i>Müşteri Yönetimi</h3>
+                            <button class="btn btn-danger btn-sm" onclick="openMusteriModal()"><i class="fa-solid fa-user-plus me-1"></i>Yeni Müşteri Ekle</button>
+                        </div>
+                        <div class="card p-3">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr><th>Müşteri ID</th><th>Adı Soyadı</th><th>Telefon</th><th>E-Mail</th><th>Adres</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody id="musteriTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="nav-urun" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3><i class="fa-solid fa-leaf text-success me-2"></i>Çiçek & Aranjman Stoku</h3>
+                            <button class="btn btn-success btn-sm" onclick="openUrunModal()"><i class="fa-solid fa-plus me-1"></i>Yeni Ürün Ekle</button>
+                        </div>
+                        <div class="card p-3">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr><th>Ürün ID</th><th>Çiçek Adı</th><th>Kategori</th><th>Birim Fiyat</th><th>Stok Miktarı</th><th>Birimi</th><th>Detay</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody id="urunTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="nav-siparis" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3><i class="fa-solid fa-basket-shopping text-warning me-2"></i>Sipariş / Gönderim Defteri</h3>
+                            <button class="btn btn-warning btn-sm text-dark" onclick="openSiparisModal()"><i class="fa-solid fa-cart-plus me-1"></i>Yeni Sipariş Oluştur</button>
+                        </div>
+                        <div class="card p-3">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr><th>Sipariş ID</th><th>Müşteri</th><th>Satılan Ürün</th><th>Net Satış Tutarı</th><th>Tarih</th></tr>
+                                </thead>
+                                <tbody id="siparisTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="nav-odeme" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3><i class="fa-solid fa-credit-card text-primary me-2"></i>Kasa ve Ödeme Tahsilatları</h3>
+                            <div class="d-flex gap-2">
+                                <input type="text" id="odemeAramaInput" class="form-control form-control-sm" placeholder="Müşteri İsmi ile Ara..." onkeyup="filterOdemeler()">
+                                <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="openOdemeModal()"><i class="fa-solid fa-hand-holding-dollar me-1"></i>Ödeme Al</button>
+                            </div>
+                        </div>
+                        <div class="card p-3">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr><th>Ödeme ID</th><th>Müşteri Name</th><th>Tarih</th><th>Alınan Tutar</th><th>Tür</th><th>Açıklama</th></tr>
+                                </thead>
+                                <tbody id="odemeTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="musteriModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="mModalTitle">Yeni Müşteri Ekle</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="m_id">
+                    <div class="mb-3"><label class="form-label">Müşteri Adı</label><input type="text" id="m_ad" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Müşteri Soyadı</label><input type="text" id="m_soy" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Telefon</label><input type="text" id="m_tel" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">E-Mail</label><input type="email" id="m_mail" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Adres</label><textarea id="m_adr" class="form-control" rows="2"></textarea></div>
+                    <button type="button" class="btn btn-danger w-100" onclick="saveMusteri()">Müşteri Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="urunModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="uModalTitle">Yeni Ürün Ekle</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="u_id">
+                    <div class="mb-3"><label class="form-label">Çiçek/Aranjman Adı</label><input type="text" id="u_ad" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Kategori</label><input type="text" id="u_kat" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Birim Fiyat (Net)</label><input type="number" id="u_fiyat" class="form-control" onchange="updateKdvPreview()"></div>
+                    <div class="text-muted small mb-3">Hesaplanan KDV'li Fiyat (%20): <span id="kdvPreview" class="fw-bold text-success">0 TL</span></div>
+                    <div class="mb-3"><label class="form-label">Stok Miktarı</label><input type="number" id="u_stok" class="form-control"></div>
+                    <div class="mb-3"><label class="form-label">Birimi</label><select id="u_birim" class="form-select"><option value="Adet">Adet</option><option value="Buket">Buket</option></select></div>
+                    <div class="mb-3"><label class="form-label">Detay / Açıklama</label><input type="text" id="u_detay" class="form-control"></div>
+                    <button type="button" class="btn bg-success text-white w-100" onclick="saveUrun()">Ürünü Stokla/Güncelle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="siparisModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark"><h5 class="modal-title">Yeni Çiçek Siparişi Girişi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Müşteri Seçin</label><select id="s_mid" class="form-select"></select></div>
+                    <div class="mb-3"><label class="form-label">Satılacak Çiçek</label><select id="s_uid" class="form-select" onchange="setSiparisFiyat()"></select></div>
+                    <div class="mb-3"><label class="form-label">Satış Fiyatı (KDV Dahil)</label><input type="text" id="s_fiyat" class="form-control" readonly></div>
+                    <button type="button" class="btn btn-warning w-100" onclick="saveSiparis()">Siparişi Tamamla (Trigger Kontrolü)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="odemeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Kasa Tahsilat Girişi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">Müşteri Seçin</label><select id="o_mid" class="form-select"></select></div>
+                    <div class="mb-3"><label class="form-label">Tutar (TL)</label><input type="number" id="o_tutar" class="form-control" placeholder="0.00"></div>
+                    <div class="mb-3"><label class="form-label">Ödeme Türü</label><select id="o_tur" class="form-select"><option value="Nakit">Nakit</option><option value="Kredi Kartı">Kredi Kartı</option><option value="Havale/EFT">Havale/EFT</option></select></div>
+                    <div class="mb-3"><label class="form-label">Açıklama</label><input type="text" id="o_aciklama" class="form-control" placeholder="Örn: Nakit Elden Alındı"></div>
+                    <button type="button" class="btn btn-primary w-100" onclick="saveOdeme()">Tahsilatı Kasaya İşle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        const mModal = new bootstrap.Modal(document.getElementById('musteriModal'));
+        const uModal = new bootstrap.Modal(document.getElementById('urunModal'));
+        const sModal = new bootstrap.Modal(document.getElementById('siparisModal'));
+        const oModal = new bootstrap.Modal(document.getElementById('odemeModal'));
+
+        let tumOdemeler = []; // Canlı filtreleme için global dizi
+
+        async function initApp() {
+            await renderMusteriler();
+            await renderUrunler();
+            await renderSiparisler();
+            await renderOdemeler();
+            await loadSelectOptions();
+        }
+
+        // =========================================================================
+        // MÜŞTERİ İŞLEMLERİ (LİSTELE, EKLE, DÜZENLE, SİL)
+        // =========================================================================
+        async function renderMusteriler() {
+            const res = await fetch(`${API_URL}/musteriler`);
+            const data = await res.json();
+            let html = '';
+            data.forEach(m => {
+                html += `<tr><td><code>${m.ID}</code></td><td>${m.Ad} ${m.Soyad}</td><td>${m.Telefon}</td><td>${m.Mail}</td><td>${m.Adres}</td>
+                <td>
+                    <button class="btn btn-outline-primary btn-sm" onclick="editMusteri('${m.ID}', '${m.Ad}', '${m.Soyad}', '${m.Telefon}', '${m.Mail}', '${m.Adres}')"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-outline-danger btn-sm" onclick="deleteMusteri('${m.ID}')"><i class="fa-solid fa-trash"></i></button>
+                </td></tr>`;
+            });
+            document.getElementById('musteriTableBody').innerHTML = html;
+        }
+
+        function openMusteriModal() {
+            document.getElementById('m_id').value = '';
+            document.getElementById('m_ad').value = '';
+            document.getElementById('m_soy').value = '';
+            document.getElementById('m_tel').value = '';
+            document.getElementById('m_mail').value = '';
+            document.getElementById('m_adr').value = '';
+            document.getElementById('mModalTitle').innerText = "Yeni Müşteri Ekle";
+            mModal.show();
+        }
+
+        function editMusteri(id, ad, soy, tel, mail, adr) {
+            document.getElementById('m_id').value = id;
+            document.getElementById('m_ad').value = ad;
+            document.getElementById('m_soy').value = soy;
+            document.getElementById('m_tel').value = tel;
+            document.getElementById('m_mail').value = mail;
+            document.getElementById('m_adr').value = adr;
+            document.getElementById('mModalTitle').innerText = "Müşteri Bilgilerini Düzenle";
+            mModal.show();
+        }
+
+        async function saveMusteri() {
+            const id = document.getElementById('m_id').value;
+            const m = {
+                ad: document.getElementById('m_ad').value,
+                soyad: document.getElementById('m_soy').value,
+                telefon: document.getElementById('m_tel').value,
+                mail: document.getElementById('m_mail').value,
+                adres: document.getElementById('m_adr').value
+            };
+
+            const url = id ? `${API_URL}/musteriler/${id}` : `${API_URL}/musteriler`;
+            const method = id ? 'PUT' : 'POST';
+
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(m)
+            });
+            const result = await res.json();
+            if(result.error) alert(result.error);
+            else { mModal.hide(); await initApp(); }
+        }
+
+        async function deleteMusteri(id) {
+            if(confirm('Müşteriyi silmek istediğinize emin misiniz? (ON DELETE CASCADE tetiklenir)')) {
+                await fetch(`${API_URL}/musteriler/${id}`, { method: 'DELETE' });
+                await initApp();
+            }
+        }
+
+        // =========================================================================
+        // ÜRÜN / STOK İŞLEMLERİ (LİSTELE, EKLE, GÜNCELLE)
+        // =========================================================================
+        async function renderUrunler() {
+            const res = await fetch(`${API_URL}/urunler`);
+            const data = await res.json();
+            let html = '';
+            data.forEach(u => {
+                let cicekAdi = u.CicekAdi || u['Çiçek Adı'];
+                let birimFiyat = u.BirimFiyat !== undefined ? u.BirimFiyat : u['Birim Fiyat'];
+                let stokMiktari = u.StokMiktari !== undefined ? u.StokMiktari : u['Stok Miktarı'];
+                
+                html += `<tr><td><code>${u.ID}</code></td><td>${cicekAdi}</td><td>${u.Kategori}</td><td>${birimFiyat} TL</td>
+                <td><span class="badge bg-success">${stokMiktari}</span></td><td>${u.Birimi}</td><td>${u.Detay}</td>
+                <td>
+                    <button class="btn btn-outline-success btn-sm" onclick="editUrun('${u.ID}', '${cicekAdi}', '${u.Kategori}', '${birimFiyat}', '${stokMiktari}', '${u.Birimi}', '${u.Detay}')"><i class="fa-solid fa-arrows-rotate"></i> Stok Güncelle</button>
+                </td></tr>`;
+            });
+            document.getElementById('urunTableBody').innerHTML = html;
+        }
+
+        function openUrunModal() {
+            document.getElementById('u_id').value = '';
+            document.getElementById('u_ad').value = '';
+            document.getElementById('u_kat').value = '';
+            document.getElementById('u_fiyat').value = '';
+            document.getElementById('u_stok').value = '';
+            document.getElementById('u_detay').value = '';
+            document.getElementById('kdvPreview').innerText = "0 TL";
+            document.getElementById('uModalTitle').innerText = "Yeni Ürün Ekle";
+            uModal.show();
+        }
+
+        function editUrun(id, ad, kat, fiyat, stok, birim, detay) {
+            document.getElementById('u_id').value = id;
+            document.getElementById('u_ad').value = ad;
+            document.getElementById('u_kat').value = kat;
+            document.getElementById('u_fiyat').value = Math.round(fiyat / 1.20); // Net fiyata geri çeker
+            document.getElementById('u_stok').value = stok;
+            document.getElementById('u_birim').value = birim;
+            document.getElementById('u_detay').value = detay;
+            updateKdvPreview();
+            document.getElementById('uModalTitle').innerText = "Ürün Stok / Fiyat Güncelle";
+            uModal.show();
+        }
+
+        function updateKdvPreview() {
+            let f = parseFloat(document.getElementById('u_fiyat').value) || 0;
+            document.getElementById('kdvPreview').innerText = (f * 1.20).toFixed(2) + " TL";
+        }
+
+        async function saveUrun() {
+            const id = document.getElementById('u_id').value;
+            let f = parseFloat(document.getElementById('u_fiyat').value) || 0;
+            const u = {
+                ad: document.getElementById('u_ad').value,
+                kategori: document.getElementById('u_kat').value,
+                fiyat: f * 1.20, // KDV'li fiyatı kaydeder
+                stok: document.getElementById('u_stok').value,
+                birim: document.getElementById('u_birim').value,
+                detay: document.getElementById('u_detay').value
+            };
+
+            const url = id ? `${API_URL}/urunler/${id}` : `${API_URL}/urunler`;
+            const method = id ? 'PUT' : 'POST';
+
+            await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(u)
+            });
+            uModal.hide(); await initApp();
+        }
+
+        // =========================================================================
+        // SİPARİŞ İŞLEMLERİ (NET SATIŞ DÜZELTİLDİ)
+        // =========================================================================
+        async function renderSiparisler() {
+            const res = await fetch(`${API_URL}/siparisler`);
+            const data = await res.json();
+            let html = '';
+            data.forEach(s => {
+                let satisTutari = s['Satış Tutar'] !== undefined ? s['Satış Tutar'] : s.toplam_fiyat;
+                html += `<tr><td><code>${s['Sipariş ID']}</code></td><td>${s['Müşteri Ad Soyad']}</td><td>${s['Satılan Ürün']}</td><td><strong>${satisTutari} TL</strong></td><td>${new Date(s['Sipariş Tarihi']).toLocaleString()}</td></tr>`;
+            });
+            document.getElementById('siparisTableBody').innerHTML = html;
+        }
+
+        function openSiparisModal() { loadSelectOptions(); sModal.show(); }
+
+        async function setSiparisFiyat() {
+            let uid = document.getElementById('s_uid').value;
+            if(!uid) return;
+            const res = await fetch(`${API_URL}/urunler`);
+            const data = await res.json();
+            let u = data.find(x => x.ID === uid);
+            if(u) {
+                let birimFiyat = u.BirimFiyat !== undefined ? u.BirimFiyat : u['Birim Fiyat'];
+                document.getElementById('s_fiyat').value = birimFiyat; // NET SATIŞIN 0 KALMASINI DÜZELTEN KISIM
+            }
+        }
+
+        async function saveSiparis() {
+            const s = {
+                musteriId: document.getElementById('s_mid').value,
+                cicekId: document.getElementById('s_uid').value,
+                fiyat: parseFloat(document.getElementById('s_fiyat').value) || 0
+            };
+            const res = await fetch(`${API_URL}/siparisler`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(s)
+            });
+            const result = await res.json();
+            if (result.error) alert("VERİTABANI TRIGGER ENGELİ:\n" + result.error);
+            else { sModal.hide(); await initApp(); }
+        }
+
+        // =========================================================================
+        // ÖDEME İŞLEMLERİ VE MODAL KONTROLLERİ
+        // =========================================================================
+        async function renderOdemeler() {
+            try {
+                const res = await fetch(`${API_URL}/odemeler`);
+                tumOdemeler = await res.json(); // Global diziye kopyalıyoruz
+                showOdemelerList(tumOdemeler);
+            } catch (e) { console.error("Ödemeler listelenirken hata oluştu:", e); }
+        }
+
+        function showOdemelerList(liste) {
+            let html = '';
+            liste.forEach(o => {
+                html += `<tr><td><code>${o['Ödeme ID']}</code></td><td>${o['Müşteri Ad Soyad']}</td><td>${new Date(o['Ödeme Tarihi']).toLocaleString()}</td><td><span class="text-success fw-bold">+${o['Alınan Tutar']} TL</span></td><td><span class="badge bg-info text-dark">${o['Ödeme Türü']}</span></td><td>${o.Açıklama}</td></tr>`;
+            });
+            document.getElementById('odemeTableBody').innerHTML = html;
+        }
+
+        function filterOdemeler() {
+            let aramaKelimesi = document.getElementById('odemeAramaInput').value.toLowerCase();
+            let filtrelenmiş = tumOdemeler.filter(o => o['Müşteri Ad Soyad'].toLowerCase().includes(aramaKelimesi));
+            showOdemelerList(filtrelenmiş); // Tabloyu canlı olarak günceller
+        }
+
+        // DÜZELTİLEN AÇILIŞ FONKSİYONU
+        function openOdemeModal() { 
+            loadSelectOptions(); // Ödeme modalı açılmadan önce güncel müşteri listesini select kutusuna yükler
+            oModal.show();       // Ödeme modal penceresini ekrana getirir
+        }
+
+        // DÜZELTİLEN ONAYLAMA FONKSİYONU
+        async function saveOdeme() {
+            const o = {
+                musteriId: document.getElementById('o_mid').value,
+                tutar: parseFloat(document.getElementById('o_tutar').value) || 0, // Sayısal veriye dönüştürüldü
+                tur: document.getElementById('o_tur').value, // HTML'deki select ID'si ile eşleştirildi
+                aciklama: document.getElementById('o_aciklama').value
+            };
+            
+            try {
+                const res = await fetch(`${API_URL}/odemeler`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(o)
+                });
+                
+                if (res.ok) {
+                    oModal.hide();     // Modal penceresini kapatır
+                    await initApp();   // Tabloları ve select listelerini canlı yeniler
+                } else {
+                    const errData = await res.json();
+                    alert("Ödeme Kaydedilemedi: " + errData.error);
+                }
+            } catch(e) {
+                console.error("Ödeme gönderim hatası:", e);
+                alert("Sunucu bağlantı hatası oluştu!");
+            }
+        }
+
+        async function loadSelectOptions() {
+            try {
+                const mRes = await fetch(`${API_URL}/musteriler`);
+                const mData = await mRes.json();
+                let mHtml = '';
+                mData.forEach(m => { mHtml += `<option value="${m.ID}">${m.Ad} ${m.Soyad}</option>`; });
+                
+                // Hem sipariş hem ödeme ekranındaki müşteri kutularını pürüzsüz doldurur
+                document.getElementById('s_mid').innerHTML = mHtml;
+                document.getElementById('o_mid').innerHTML = mHtml;
+
+                const uRes = await fetch(`${API_URL}/urunler`);
+                const uData = await uRes.json();
+                let uHtml = '';
+                uData.forEach(u => { 
+                    let cicekAdi = u.CicekAdi || u['Çiçek Adı'];
+                    let stokMiktari = u.StokMiktari !== undefined ? u.StokMiktari : u['Stok Miktarı'];
+                    uHtml += `<option value="${u.ID}">${cicekAdi} (Stok: ${stokMiktari})</option>`; 
+                });
+                document.getElementById('s_uid').innerHTML = uHtml;
+            } catch (e) { console.error("Seçenek listeleri yüklenirken hata:", e); }
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
